@@ -131,7 +131,7 @@ const V={
 home(){
  const t=CUM()[H.length-1];
  return `<a class="door d1" href="#h24"><div class="ic">⏱️</div><h2>التحول إلى الضخ المستمر</h2><p>من نظام المناوبات إلى مياه على مدار اليوم</p><div class="n" data-n="${t}">${N(t)}</div><div class="l">مشترك بالضخ المباشر 24 ساعة — ${N(SHARE)}% من الإجمالي</div><div class="l" style="margin-top:4px">+ ${N(LF.reduce((s,l)=>s+cm(l,"c"),0))} منطقة بنظام ضخ يومي مستمر 24 ساعة (خزان العميل)</div><span class="go">‹</span></a>
- <a class="door d2" href="#hyd"><div class="ic">🛠️</div><h2>الحلول الهيدروليكية والربطات</h2><p>حلول هندسية حسّنت الخدمة حتى قبل تغيير النظام</p><div class="n">${N(HY.length)}</div><div class="l">منطقة ساخنة — حلول وربطات لرفع الضغوط</div><span class="go">‹</span></a>
+ <a class="door d2" href="#hyd"><div class="ic">🛠️</div><h2>الحلول الهيدروليكية والتدعيمات</h2><p>حلول هندسية حسّنت الخدمة والضغوط</p><div class="n">${N(HY.length)}</div><div class="l">منطقة ساخنة — حلول وربطات لرفع الضغوط</div><span class="go">‹</span></a>
  <a class="door d3" href="#lifts"><div class="ic">⛲</div><h2>الروافع ونطاق الخدمة</h2><p>كل رافع والمناطق التي يغذيها</p><div class="n">${N(LF.length)}</div><div class="l">روافع ومحطات تغذية — تخدم ${N(uniq)} منطقة</div><span class="go">‹</span></a>
  <div class="card"><h2 class="t">خريطة نطاقات الضخ بمدينة الغردقة</h2><div class="zv"><img src="${MAPIMG}" alt="خريطة نطاقات الضخ" draggable="false"><div class="zc"><button data-z="in" aria-label="تكبير">+</button><button data-z="out" aria-label="تصغير">−</button><button data-z="reset" aria-label="إعادة">⟲</button><button data-z="full" aria-label="ملء الشاشة">⛶</button></div></div><div class="mut" style="font-size:12px;margin-top:6px">للتحكم: اضغطي مرتين للتكبير، واسحبي للتحريك، وبإصبعين للتكبير والتصغير، أو استخدمي الأزرار. زر ⛶ لملء الشاشة.</div><div class="mut" style="margin-top:10px;line-height:1.9"><span style="color:#6fb26a;font-size:16px">■</span> ضخ مباشر 24 ساعة &nbsp; <span style="color:#6b2f78;font-size:16px">■</span> مناوبات &nbsp; <span style="color:#24798f;font-size:16px">■</span> ضخ يومي مستمر 24 ساعة (خزان العميل)</div><div class="mut" style="font-size:11px;margin-top:6px">مصدر الصورة: Google Earth — Data SIO, NOAA, U.S. Navy, NGA, GEBCO · Image © 2026 Airbus</div></div>
  <div class="card"><h2 class="t">توزيع المناطق حسب نظام التغذية</h2>${donut(LF.flatMap(l=>l.a))}</div>
@@ -153,7 +153,7 @@ daily(){
 },
 hyd(f){
  f=f||"all";const L=HY.filter(x=>f=="all"||x.s==f),n=s=>HY.filter(x=>x.s==s).length;
- return `<div class="note">الربطات والتعديلات الهيدروليكية لتحسين الخدمة والمناطق الساخنة</div>
+ return `<div class="note">التدعيمات والتعديلات الهيدروليكية لتحسين الخدمة والمناطق الساخنة</div>
  <div class="k3"><div class="c4"><b>${N(HY.length)}</b>منطقة بها ربط أو تدعيم</div><div class="c2"><b>${N(n("m"))}</b>ما زالت بالمناوبات</div><div class="c1"><b>${N(n("c"))}</b>ضخ مستمر يومي</div></div>
  <div style="margin-top:12px">${[["all","الكل"],["m","ما زالت بالمناوبات"],["c","ضخ يومي مستمر 24 ساعة (خزان العميل)"]].map(c=>`<button class="chip${f==c[0]?" on":""}" data-f="${c[0]}">${c[1]}</button>`).join("")}</div>
  <div class="card">${L.map((x,i)=>`<div class="it" style="align-items:flex-start"><span class="cn">${N(i+1)}</span><span class="nm">${x.a}${x.hot?` <span class="tag p">منطقة ساخنة</span>`:""}<div class="mut"><b>الحل:</b> ${x.d}</div>${x.r?`<div class="mut"><b>النتيجة:</b> ${x.r}</div>`:""}${x.l?`<div class="mut">الرافع: <a href="#${x.l}">${lname(x.l)}</a></div>`:""}</span>${x.s=="m"?`<span class="tag w">مناوبات</span>`:x.s=="c"?`<span class="tag t">ضخ يومي مستمر 24 ساعة (خزان العميل)</span>`:""}</div>`).join("")}</div>`;
@@ -196,7 +196,7 @@ liftOld(l){
  <div class="card"><h2 class="t">نطاق الخدمة <span class="tag ${s[1]}">${s[0]}</span></h2>${l.a.map((a,i)=>`<div class="ra"><i>${N(i+1)}</i>${a.n}${a.h?`<span class="tag g">24 ساعة</span>`:""}${a.t?`<span class="tag b">مستهدفة 2027</span>`:""}${a.note?`<div class="mut">${a.note}</div>`:""}</div>`).join("")}</div>
  ${hs.length?`<div class="card"><h2 class="t">حلول هندسية في نطاقه</h2>${hs.map(x=>`<div class="ra"><b>${x.a}</b> — ${x.d}</div>`).join("")}</div>`:""}`;
 }};
-const TT={home:"التحول إلى الضخ المستمر وتحسين مستوى الخدمة",h24:"ضخ مباشر 24 ساعة",daily:"ضخ يومي مستمر 24 ساعة (خزان العميل)",hyd:"الحلول الهيدروليكية والربطات",lifts:"الروافع ونطاق الخدمة"};
+const TT={home:"التحول إلى الضخ المستمر وتحسين مستوى الخدمة",h24:"ضخ مباشر 24 ساعة",daily:"ضخ يومي مستمر 24 ساعة (خزان العميل)",hyd:"الحلول الهيدروليكية والتدعيمات",lifts:"الروافع ونطاق الخدمة"};
 const NV=[["home","🏠","الرئيسية"],["h24","⏱️","الضخ"],["hyd","🛠️","الحلول"],["lifts","⛲","الروافع"]];
 const app=document.getElementById("app"),bk=document.getElementById("bk"),ttl=document.getElementById("ttl"),nav=document.getElementById("nav");
 function go(f){
