@@ -132,7 +132,7 @@ home(){
  <a class="door d2" href="#hyd"><div class="ic">🛠️</div><h2>الحلول الهيدروليكية والربطات</h2><p>حلول هندسية حسّنت الخدمة حتى قبل تغيير النظام</p><div class="n">${N(HY.length)}</div><div class="l">منطقة ساخنة — حلول وربطات لرفع الضغوط</div><span class="go">‹</span></a>
  <a class="door d3" href="#lifts"><div class="ic">⛲</div><h2>الروافع ونطاق الخدمة</h2><p>كل رافع والمناطق التي يغذيها</p><div class="n">${N(LF.length)}</div><div class="l">روافع ومحطات تغذية — تخدم ${N(uniq)} منطقة</div><span class="go">‹</span></a>
  <div class="card"><h2 class="t">توزيع المناطق حسب نظام التغذية</h2>${donut(LF.flatMap(l=>l.a))}</div>
- <div class="card"><input id="q" type="search" placeholder="ابحثي عن منطقة لمعرفة رافعها..." autocomplete="off"><div id="res"></div></div>`;
+ <div class="card"><input id="q" type="search" placeholder="ابحث عن منطقة لمعرفة رافعها..." autocomplete="off"><div id="res"></div></div>`;
 },
 h24(){
  const v=CUM(),t=v[v.length-1],ad=H.map(ADD),mx=Math.max(...ad),L=ad[ad.length-1];
@@ -168,7 +168,7 @@ lifts(){
  const map=`<svg viewBox="0 0 ${W} ${H2}" role="img" aria-label="خريطة الروافع">${lk}${LF.map(l=>{const p=P(l),c=col[st(l)[1]];return `<a href="#${l.id}"><rect x="${p[0]-43}" y="${p[1]-17}" width="86" height="34" rx="10" fill="#fff" stroke="${c}" stroke-width="3"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle" fill="#12293a" font-size="12" font-weight="800">${l.n}</text><text x="${p[0]}" y="${p[1]+33}" text-anchor="middle" fill="${c}" font-size="11" font-weight="800">${N(l.a.length)+" منطقة"}</text></a>`}).join("")}</svg>`;
  return `<div class="k3"><div class="c2"><b>${N(LF.length)}</b>روافع تغذية</div><div class="c3"><b>${N(uniq)}</b>منطقة مخدومة</div><div class="c1"><b>${N(LF.reduce((s,l)=>s+c24(l),0))}</b>منطقة بالضخ المستمر</div></div>
  <div class="card"><h2 class="t">توزيع المناطق حسب نظام التغذية</h2>${donut(LF.flatMap(l=>l.a))}</div>
- <div class="card"><input id="q" type="search" placeholder="ابحثي عن منطقة لمعرفة رافعها..." autocomplete="off"><div id="res"></div></div>
+ <div class="card"><input id="q" type="search" placeholder="ابحث عن منطقة لمعرفة رافعها..." autocomplete="off"><div id="res"></div></div>
  <div class="card"><h2 class="t">مخطط الروافع</h2>${FL()}<div class="mut"><span style="color:#17b26a">● 24 ساعة</span> &nbsp; <span style="color:#14b8d6">● جزئي (ضخ مستمر)</span> &nbsp; <span style="color:#2f9bff">● مناوبات</span> &nbsp; <span style="color:#7a5af8">● تعبئة سيارات</span></div></div>
  <div class="card"><h2 class="t">الروافع ونطاق خدمتها</h2>${LF.map(l=>`<a class="it" href="#${l.id}"><span class="cn">${l.fill?"⛽":N(l.a.length)}</span><span class="nm">${l.n}${l.from?`<div class="mut">يتغذى من رافع ${l.from}</div>`:""}${l.feeds?`<div class="mut">يغذّي ${l.feeds}</div>`:""}${l.src?`<div class="mut">مصدر التغذية: ${l.src}${l.bak?` — احتياطي: ${l.bak}`:""}</div>`:""}</span><span class="tag ${st(l)[1]}">${st(l)[0]}</span></a>`).join("")}</div>`;
 },
