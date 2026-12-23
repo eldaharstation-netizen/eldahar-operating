@@ -160,7 +160,7 @@ function showLoc(lat,lon,acc){const box=document.getElementById("locres");
  if(!(lat>26.5&&lat<28.6&&lon>33&&lon<35)){box.innerHTML=`<div class="card"><div class="info">الموقع ده خارج نطاق الغردقة (${lat.toFixed(5)}, ${lon.toFixed(5)}). اتأكدي إن الأرقام صح: خط العرض الأول وخط الطول التاني.</div></div>`;return}
  const [ux,uy]=toUTM(lat,lon),x=ux-NOFF[0],y=uy-NOFF[1],z=findZone(x,y),np=nearPipes(x,y,6),n0=np[0],mp=`https://www.google.com/maps?q=${lat},${lon}`;
  const pdesc=(p,d)=>`<div class="hs"><div class="ht">${N(Math.round(d))} م — قطر ${p[0]?N(p[0])+" مم":"غير مسجل"}</div><div class="hd">المادة: <b>${NET.m[p[1]]}</b>${p[2]?` — سنة التشغيل: <b>${p[2]}</b>`:""}${NET.n[p[3]]?`<br>المشروع/الملاحظات: ${NET.n[p[3]]}`:""}${NET.s[p[4]]?`<br>الشارع: ${NET.s[p[4]]}`:""}${NET.d[p[5]]?`<br>المنطقة الإدارية: ${NET.d[p[5]]}`:""}</div></div>`;
- let h=`<div class="card"><h2 class="t">📍 موقعك</h2><div class="mut" dir="ltr" style="text-align:right">${lat.toFixed(5)}, ${lon.toFixed(5)}${acc?` — دقة تقريبية ${N(Math.round(acc))} م`:""}</div><div style="margin-top:6px"><a href="${mp}" target="_blank" rel="noopener">فتح الموقع في Google Maps</a></div></div>`;
+ let h=`<div class="card"><h2 class="t">📍 موقعك</h2><div class="mut" dir="ltr" style="text-align:right">${lat.toFixed(5)}, ${lon.toFixed(5)}${acc?` — دقة تقريبية ${N(Math.round(acc))} م`:""}</div></div>`;
  if(z){const ks=z.k.split("+"),l=LF.find(q=>q.id==z.l);
   h+=`<div class="card"><h2 class="t">النطاق والرافع</h2><div class="ra"><b>النطاق:</b> ${z.n}</div><div class="ra"><b>نظام الضخ:</b> ${ks.map(k=>`<span class="tag ${KL[k][1]}">${KL[k][0]}</span>`).join(" ")}${ks.length>1?`<div class="mut">النطاق مختلط: النظام الأول هو الأغلب، وقد يختلف حسب المنطقة داخل النطاق</div>`:""}</div>${l?liftFacts(l):""}</div>`;
   const hz=HY.filter(x=>z.hy.includes(x.a));
@@ -285,10 +285,23 @@ showLoc=function(lat,lon,acc){baseShowLoc(lat,lon,acc);
   else if(!LIVE||!SOUTH)text="بيانات التسجيلات لسه ما اتحملتش، جرّبي تاني بعد لحظات";
   else if(s=="r"){text="🔴 متوقف";color="#b91c1c"}
   else text=a?"جزء من النطاق شغال":"مغلق"}
+ const l=hit&&LF.find(q=>q.z==null&&q.a.some(x=>hit.z.z.includes(x.n))),[ux,uy]=toUTM(lat,lon),zn=findZone(ux-NOFF[0],uy-NOFF[1]),n0=nearPipes(ux-NOFF[0],uy-NOFF[1],1)[0];
+ const lift=zn?LF.find(q=>q.id==zn.l):l,sys=zn?zn.k.split("+").map(k=>KL[k][0]).join(" + "):"";
+ const info=`<div style="font:600 13px Arial;direction:rtl;line-height:1.8"><b style="color:${color}">${text}</b>${hit?`<br>النطاق: ${esc(hit.z.n)}`:""}${lift?`<br>الرافع: ${esc(lift.n)}`:""}${sys?`<br>نظام الضخ: ${esc(sys)}`:""}${n0?`<br>أقرب خط: ${Math.round(n0[0])} م — قطر ${n0[1][0]||"غير مسجل"}`:""}</div>`;
  const d=document.createElement("div");d.className="card";
- d.innerHTML=`<h2 class="t">حالة الضخ في موقعك</h2><div style="font-size:19px;font-weight:800;color:${color}">${text}</div>${hit?`<div class="mut">${esc(hit.z.n)} — حسب آخر تسجيل</div>`:""}<button class="bigb">🗺️ اعرضي موقعي على خريطة التشغيل</button>`;
- d.querySelector("button").onclick=()=>{window.WZST=computeST();showMap("موقعي على خريطة التشغيل",[{n:"📍 موقعي",lat,lon,c:"#2563eb"}],'<span style="color:#2563eb">●</span> موقعي')};
- document.getElementById("locres").prepend(d)};
+ d.innerHTML=`<h2 class="t">موقعك على خريطة التشغيل</h2>${info}<div style="height:430px;border-radius:12px;margin-top:8px">جارٍ تحميل الخريطة…</div>`;
+ document.getElementById("locres").prepend(d);
+ const m=d.lastElementChild;
+ loadLeaflet().then(()=>{if(!m.isConnected)return;if(locMap)locMap.remove();m.textContent="";
+  const map_=locMap=L.map(m).setView([lat,lon],17);
+  const sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri"}),str=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
+  sat.addTo(map_);const ctl=L.control.layers({"صور أقمار صناعية":sat,"خريطة شوارع":str}).addTo(map_);
+  const net=addLayers(map_,ctl,st);net.addTo(map_);if(map_._sg){map_._sg.addTo(map_);map_._lg.addTo(map_)}
+  if(acc)L.circle([lat,lon],{radius:acc,color:"#2563eb",weight:1,fillOpacity:.1,interactive:false}).addTo(map_);
+  L.circleMarker([lat,lon],{radius:24,color:"#2563eb",weight:4,fill:false,interactive:false}).addTo(map_);
+  L.circleMarker([lat,lon],{radius:10,color:"#fff",weight:4,fillColor:"#2563eb",fillOpacity:1}).addTo(map_).bindPopup(info).openPopup()
+ }).catch(()=>{m.textContent="تعذّر تحميل الخريطة، اتأكدي من الإنترنت."})};
+let locMap=null;
 addEventListener("hashchange",()=>go());go();
 (()=>{const P=new Map(),st=v=>v._z||(v._z={s:1,x:0,y:0}),ap=v=>{const z=st(v),r=v.getBoundingClientRect();z.s=Math.min(6,Math.max(1,z.s));z.x=Math.min(0,Math.max(r.width-r.width*z.s,z.x));z.y=Math.min(0,Math.max(r.height-r.height*z.s,z.y));v.querySelector("img").style.transform=`translate(${z.x}px,${z.y}px) scale(${z.s})`;v.style.touchAction=(z.s>1||v.classList.contains("zfull"))?"none":"pan-y"},zoomAt=(v,f,cx,cy)=>{const z=st(v),n=Math.min(6,Math.max(1,z.s*f)),k=n/z.s;z.x=cx-(cx-z.x)*k;z.y=cy-(cy-z.y)*k;z.s=n;ap(v)},zv=e=>e.target.closest&&e.target.closest(".zv");
 document.addEventListener("pointerdown",e=>{const v=zv(e);if(!v||e.target.closest(".zc"))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY,v})});
