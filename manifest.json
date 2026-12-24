@@ -2,7 +2,7 @@
   "name": "منظومة مياه البحر الأحمر",
   "short_name": "مياه البحر الأحمر",
   "description": "منظومة متابعة وتشغيل محطات مياه البحر الأحمر",
-  "start_url": "./operating.html",
+  "start_url": "./wateractivezone.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0077b6",
