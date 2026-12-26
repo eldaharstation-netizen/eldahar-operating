@@ -271,6 +271,19 @@ function go(f){
   r.innerHTML=m.length?m.map(([n,x])=>`<a class="it" href="#${x.id}"><span class="nm">${n}</span><span class="mut">${x.n}</span></a>`).join(""):`<div class="mut" style="padding-top:8px">لا توجد نتائج</div>`};
 }
 
+async function loadZones(){try{const r=await fetch("zones.kml?_="+Date.now(),{cache:"no-store"});if(!r.ok)return;
+ const x=new DOMParser().parseFromString(await r.text(),"text/xml"),tx=(e,t)=>(e.getElementsByTagName(t)[0]?.textContent||"").trim();
+ const K=new Map([...x.getElementsByTagName("Placemark")].map(p=>{
+  const rings=[...p.getElementsByTagName("Polygon")].map(g=>tx(g,"coordinates").split(/\s+/).map(c=>c.split(",")).map(c=>[+c[1],+c[0]]).filter(c=>isFinite(c[0])&&isFinite(c[1]))).filter(a=>a.length>2);
+  const zz=tx(p,"description").replace(/<[^>]*>/g,"\n").split(/[،,\n]+/).map(s=>s.trim()).filter(Boolean);
+  return[tx(p,"name"),{rings,zz}]}).filter(e=>e[1].rings.length));
+ if(ZP.filter(z=>K.has(z.n)).length<ZP.length/2)return;
+ const old=new Set(ZP.map(z=>z.n));
+ // order is kept, because network lines refer to polygons by position
+ ZP.forEach(z=>{const k=K.get(z.n);if(!k){z.r=[[]];z.z=[];z.gone=true;return}z.r=k.rings;if(k.zz.length)z.z=k.zz});
+ K.forEach((k,n)=>{if(!old.has(n))ZP.push({n,z:k.zz,r:k.rings})});
+ render()}catch(e){}}
+loadZones();
 addEventListener("hashchange",()=>go());go();
 (()=>{const P=new Map(),st=v=>v._z||(v._z={s:1,x:0,y:0}),ap=v=>{const z=st(v),r=v.getBoundingClientRect();z.s=Math.min(6,Math.max(1,z.s));z.x=Math.min(0,Math.max(r.width-r.width*z.s,z.x));z.y=Math.min(0,Math.max(r.height-r.height*z.s,z.y));v.querySelector("img").style.transform=`translate(${z.x}px,${z.y}px) scale(${z.s})`;v.style.touchAction=(z.s>1||v.classList.contains("zfull"))?"none":"pan-y"},zoomAt=(v,f,cx,cy)=>{const z=st(v),n=Math.min(6,Math.max(1,z.s*f)),k=n/z.s;z.x=cx-(cx-z.x)*k;z.y=cy-(cy-z.y)*k;z.s=n;ap(v)},zv=e=>e.target.closest&&e.target.closest(".zv");
 document.addEventListener("pointerdown",e=>{const v=zv(e);if(!v||e.target.closest(".zc"))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY,v})});
@@ -532,7 +545,7 @@ const AL="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",ZP=[{"
 const SC={g:"#17b26a",w:"#0ea5e9",o:"#f59e0b",s:"#6b7280",r:"#dc2626",n:"#6b7280"};
 window.addLayers=addLayers;function addLayers(map_,ctl,st){const T=st?st.split(","):null,S=T?T.map(t=>t[0]):null,DIR=new Set(LF.flatMap(l=>l.a.filter(a=>a.m=="d").map(a=>a.n))),K=i=>S[i]=="g"&&!(ZP[i].z.length&&ZP[i].z.every(n=>DIR.has(n)))?"w":S[i],PC=i=>{const k=AL.indexOf(NP[i])-1;return k<0?"#d1d5db":S[k]=="s"||S[k]=="n"?"#1e293b":SC[K(k)]};
  if(S){const sg=L.layerGroup();ctl.addOverlay(sg,"حالة الضخ الآن (مضلعات)");
-  const ONE=new Set(ZP.filter(z=>z.z.length==1).map(z=>z.z[0]));[...ZP.keys()].sort((a,b)=>(S[a]=="g")-(S[b]=="g")).forEach(i=>{const z=ZP[i];if(S[i]=="x"||/^(2|3|17)\./.test(z.n)||(z.z.length>1&&S[i]!="g"&&z.z.every(n=>ONE.has(n))))return;const c=SC[K(i)],o=S[i]=="n",ec={g:"#04683a",w:"#075985",s:"#0f172a",r:"#991b1b",n:"#0f172a"}[K(i)];L.polygon(z.r,{color:"#fff",weight:o?6:8,opacity:.95,fill:false,interactive:false}).addTo(sg);L.polygon(z.r,{color:ec,weight:o?3:4.5,opacity:1,dashArray:o?"8 6":null,fillColor:c,fillOpacity:S[i]=="g"?.35:S[i]=="r"?.4:.22}).addTo(sg).bindTooltip(z.n.replace(/^\d+\.\s*/,"")+(S[i]=="n"?"":" — "+({g:K(i)=="g"?"ضخ مباشر 24 ساعة":"جاري الضخ",s:"خارج الضخ حالياً",r:"توقف مؤقت للصيانة"})[S[i]]+(+T[i].split("/")[1]>1?" ("+T[i].slice(1)+" مناطق)":"")),{sticky:true,className:"wzt wzs"})});map_._sg=sg;
+  const ONE=new Set(ZP.filter(z=>z.z.length==1).map(z=>z.z[0]));[...ZP.keys()].sort((a,b)=>(S[a]=="g")-(S[b]=="g")).forEach(i=>{const z=ZP[i];if(z.gone||S[i]=="x"||/^(2|3|17)\./.test(z.n)||(z.z.length>1&&S[i]!="g"&&z.z.every(n=>ONE.has(n))))return;const c=SC[K(i)],o=S[i]=="n",ec={g:"#04683a",w:"#075985",s:"#0f172a",r:"#991b1b",n:"#0f172a"}[K(i)];L.polygon(z.r,{color:"#fff",weight:o?6:8,opacity:.95,fill:false,interactive:false}).addTo(sg);L.polygon(z.r,{color:ec,weight:o?3:4.5,opacity:1,dashArray:o?"8 6":null,fillColor:c,fillOpacity:S[i]=="g"?.35:S[i]=="r"?.4:.22}).addTo(sg).bindTooltip(z.n.replace(/^\d+\.\s*/,"")+(S[i]=="n"?"":" — "+({g:K(i)=="g"?"ضخ مباشر 24 ساعة":"جاري الضخ",s:"خارج الضخ حالياً",r:"توقف مؤقت للصيانة"})[S[i]]+(+T[i].split("/")[1]>1?" ("+T[i].slice(1)+" مناطق)":"")),{sticky:true,className:"wzt wzs"})});map_._sg=sg;
   const lg=L.control({position:"bottomleft"});lg.onAdd=()=>{const d=L.DomUtil.create("div");d.style.cssText="background:#fffffff0;padding:6px 10px;border-radius:10px;font:700 12px Arial;direction:rtl;line-height:1.7";d.innerHTML=[["g","ضخ مباشر 24 ساعة"],["w","باقي الضخ"],["s","خارج الضخ حالياً"],["r","توقف مؤقت للصيانة"]].map(x=>'<span style="color:'+SC[x[0]]+'">■</span> '+x[1]).join("<br>");return d};map_._lg=lg}
  const zg=L.layerGroup(),pg=L.layerGroup();let zb=0,pb=0;
  ctl.addOverlay(zg,"النطاقات ("+ZN.length+") — حسب نظام الضخ");ctl.addOverlay(pg,"خطوط الشبكة — أخضر 150-200 / أزرق 225-315 / برتقالي 355-450 / أحمر 500+");
